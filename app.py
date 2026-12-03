@@ -58,6 +58,7 @@ import argparse
 from contextlib import nullcontext
 import sys
 from relatorio_csv import escrever_csv
+from relatorio_markdown import gerar_markdown
 import json
 from pathlib import Path
 
@@ -81,7 +82,9 @@ MAX_JSON_BYTES = 1_000_000
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
-    parser.add_argument("--csv", action="store_true", help="Exportar as ilustrações e seu histórico de uso em CSV")
+    formatos = parser.add_mutually_exclusive_group()
+    formatos.add_argument("--markdown", action="store_true", help="Exportar a seleção em Markdown")
+    formatos.add_argument("--csv", action="store_true", help="Exportar as ilustrações e seu histórico de uso em CSV")
     args = parser.parse_args()
 
     try:
@@ -106,6 +109,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:
         escrever_csv(result, sys.stdout)
+    elif args.markdown:
+        print(gerar_markdown(result))
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 

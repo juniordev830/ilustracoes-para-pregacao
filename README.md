@@ -31,6 +31,12 @@ Também é possível encadear a ferramenta com outro comando usando `-` como ent
 cat exemplo.json | python app.py -
 ```
 
+## Seleção para leitura em Markdown
+
+Use `python app.py exemplo.json --markdown > ilustracoes.md` para abrir a
+seleção em um tablet ou no Obsidian. O documento separa as ilustrações
+sugeridas das usadas recentemente e mostra resumo, origem e último uso.
+
 ## Código e roteiro de estudo
 
 Como ordenar ilustrações quando uma ainda não foi usada e outra foi usada recentemente? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
