@@ -17,6 +17,8 @@ python -m unittest -v
 
 Registre assunto, resumo, origem e data do último uso. O filtro permite reservar um intervalo entre usos. Itens sem data de uso aparecem primeiro.
 
+Para limitar a lista depois de ordenada, adicione `"limite_sugestoes": 3` ao JSON de entrada. Use um inteiro positivo. O resultado JSON inclui `total_sugeridas` antes do corte e `sugeridas_omitidas`; as usadas recentemente continuam completas. O CSV aplica o limite sem alterar as colunas. Sem esse campo, a saída permanece igual.
+
 ## Fontes e exemplos
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.

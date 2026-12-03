@@ -37,6 +37,7 @@ def run(data):
     tema = chave(data["tema"])
     hoje = date.fromisoformat(texto(data["data_sermao"]))
     intervalo = inteiro(data["intervalo_dias"])
+    limite = inteiro(data["limite_sugestoes"], 1) if "limite_sugestoes" in data else None
     sugeridas, recentes = [], []
     for item in data["ilustracoes"]:
         if tema not in {chave(t) for t in textos(item["temas"])}:
@@ -51,7 +52,12 @@ def run(data):
         grupo.append(resultado)
     sugeridas.sort(key=lambda item: (item["ultimo_uso"] or "", item["titulo"]))
     recentes.sort(key=lambda item: (-date.fromisoformat(item["ultimo_uso"]).toordinal(), chave(item["titulo"])))
-    return {"sugeridas": sugeridas, "usadas_recentemente": recentes}
+    resultado = {"sugeridas": sugeridas, "usadas_recentemente": recentes}
+    if limite is not None:
+        resultado["total_sugeridas"] = len(sugeridas)
+        resultado["sugeridas"] = sugeridas[:limite]
+        resultado["sugeridas_omitidas"] = len(sugeridas) - len(resultado["sugeridas"])
+    return resultado
 
 
 import argparse
