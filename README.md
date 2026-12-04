@@ -38,6 +38,8 @@ cat exemplo.json | python app.py -
 Use `python app.py exemplo.json --markdown > ilustracoes.md` para abrir a
 seleção em um tablet ou no Obsidian. O documento separa as ilustrações
 sugeridas das usadas recentemente e mostra resumo, origem e último uso.
+Se o limite cortar a lista, o Markdown informa quantas sugestões aparecem
+e quantas estavam disponíveis, sem cortar a seção de usos recentes.
 
 ## Código e roteiro de estudo
 

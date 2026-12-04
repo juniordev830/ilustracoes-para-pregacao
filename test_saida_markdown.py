@@ -49,3 +49,26 @@ class ExportacaoMarkdownTest(unittest.TestCase):
         resultado = self.executar(EXEMPLO, "--csv")
         self.assertEqual(resultado.returncode, 2)
         self.assertEqual(resultado.stdout, b"")
+
+    def test_mostra_corte_das_sugestoes_sem_ocultar_historico(self):
+        catalogo = EXEMPLO["ilustracoes"]
+        dados = dict(EXEMPLO, limite_sugestoes=1, ilustracoes=[
+            *catalogo,
+            dict(catalogo[0], titulo="Zeladoria do bairro"),
+            dict(catalogo[0], titulo="Visita à escola"),
+        ])
+        resultado = self.executar(dados)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        saida = resultado.stdout.decode("utf-8")
+        self.assertIn("Exibindo 1 de 3 sugestões", saida)
+        self.assertNotIn("### Zeladoria do bairro", saida)
+        self.assertNotIn("### Visita à escola", saida)
+        self.assertIn("### Escala de voluntários", saida)
+        self.assertLess(saida.index("Exibindo"), saida.index("### Mutirão da comunidade"))
+
+    def test_nao_mostra_aviso_quando_o_limite_nao_corta_sugestoes(self):
+        for dados in (EXEMPLO, dict(EXEMPLO, limite_sugestoes=5)):
+            with self.subTest(dados=dados):
+                resultado = self.executar(dados)
+                self.assertEqual(resultado.returncode, 0, resultado.stderr)
+                self.assertNotIn("Exibindo", resultado.stdout.decode("utf-8"))

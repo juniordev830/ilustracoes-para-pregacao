@@ -22,9 +22,14 @@ def gerar_markdown(relatorio):
         ("usadas_recentemente", "Usadas recentemente"),
     ):
         blocos.append(f"## {titulo}")
-        if not relatorio[chave]:
+        itens = relatorio[chave]
+        if chave == "sugeridas" and relatorio.get("sugeridas_omitidas", 0):
+            blocos.append(
+                f"Exibindo {len(itens)} de {relatorio['total_sugeridas']} sugestões."
+            )
+        if not itens:
             blocos.append("Nenhuma ilustração.")
-        for item in relatorio[chave]:
+        for item in itens:
             blocos.extend([
                 f"### {_texto(item['titulo'])}",
                 _texto(item["resumo"]),
