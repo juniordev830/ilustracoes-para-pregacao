@@ -15,7 +15,7 @@ python -m unittest -v
 
 ## Uso
 
-Registre assunto, resumo, origem e data do último uso. O filtro permite reservar um intervalo entre usos. Itens sem data de uso aparecem primeiro.
+Registre assunto, resumo, origem e data do último uso. O filtro permite reservar um intervalo entre usos. Use o formato `AAAA-MM-DD` em `data_sermao` e `ultimo_uso`. Itens sem data de uso aparecem primeiro.
 
 Para limitar a lista depois de ordenada, adicione `"limite_sugestoes": 3` ao JSON de entrada. Use um inteiro positivo. O resultado JSON inclui `total_sugeridas` antes do corte e `sugeridas_omitidas`; as usadas recentemente continuam completas. O CSV aplica o limite sem alterar as colunas. Sem esse campo, a saída permanece igual.
 
