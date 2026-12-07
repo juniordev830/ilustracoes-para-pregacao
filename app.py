@@ -29,13 +29,24 @@ def chave(value):
 from datetime import date
 
 
+def data_calendario(valor, campo):
+    try:
+        token = texto(valor)
+        dia = date.fromisoformat(token)
+        if token != dia.isoformat():
+            raise ValueError
+    except ValueError:
+        raise ValueError(f"{campo}: informe uma data válida no formato AAAA-MM-DD.") from None
+    return dia
+
+
 def run(data):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     if not isinstance(data["ilustracoes"], list) or any(not isinstance(item, dict) for item in data["ilustracoes"]):
         raise ValueError("O campo ilustracoes deve ser uma lista de objetos.")
     tema = chave(data["tema"])
-    hoje = date.fromisoformat(texto(data["data_sermao"]))
+    hoje = data_calendario(data["data_sermao"], "data_sermao")
     intervalo = inteiro(data["intervalo_dias"])
     limite = inteiro(data["limite_sugestoes"], 1) if "limite_sugestoes" in data else None
     sugeridas, recentes = [], []
@@ -43,7 +54,7 @@ def run(data):
         if tema not in {chave(t) for t in textos(item["temas"])}:
             continue
         uso = item.get("ultimo_uso")
-        dia = None if uso is None else date.fromisoformat(texto(uso))
+        dia = None if uso is None else data_calendario(uso, "ultimo_uso")
         if dia is not None and dia > hoje:
             raise ValueError("O último uso precisa ser anterior ou igual à data do sermão.")
         resultado = {k: texto(item[k]) for k in ("titulo", "resumo", "origem")}
