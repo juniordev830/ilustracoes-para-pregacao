@@ -106,6 +106,8 @@ def main():
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--markdown", action="store_true", help="Exportar a seleção em Markdown")
     formatos.add_argument("--csv", action="store_true", help="Exportar as ilustrações e seu histórico de uso em CSV")
+    parser.add_argument("--limite-sugestoes", type=int, metavar="N",
+                        help="Substituir o limite do JSON por um inteiro positivo")
     args = parser.parse_args()
 
     try:
@@ -121,6 +123,8 @@ def main():
             )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
+        if args.limite_sugestoes is not None:
+            data["limite_sugestoes"] = args.limite_sugestoes
         result = run(data)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
