@@ -4,16 +4,20 @@
 from unicodedata import combining, normalize
 
 
-def texto(value):
+def texto(value, campo="texto"):
     if not isinstance(value, str) or not value.strip():
         raise ValueError("Use texto não vazio.")
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError(f"{campo}: contém caractere Unicode incompleto.") from None
     return value.strip()
 
 
 def textos(items):
     if not isinstance(items, list):
         raise ValueError("Use uma lista de textos.")
-    return [texto(item) for item in items]
+    return [texto(item, "temas") for item in items]
 
 
 def inteiro(value, minimo=0):
@@ -22,8 +26,8 @@ def inteiro(value, minimo=0):
     return value
 
 
-def chave(value):
-    return "".join(c for c in normalize("NFKD", texto(value).casefold()) if not combining(c))
+def chave(value, campo="texto"):
+    return "".join(c for c in normalize("NFKD", texto(value, campo).casefold()) if not combining(c))
 
 
 from datetime import date
@@ -45,7 +49,7 @@ def run(data):
         raise ValueError("A entrada deve ser um objeto JSON.")
     if not isinstance(data["ilustracoes"], list) or any(not isinstance(item, dict) for item in data["ilustracoes"]):
         raise ValueError("O campo ilustracoes deve ser uma lista de objetos.")
-    tema = chave(data["tema"])
+    tema = chave(data["tema"], "tema")
     hoje = data_calendario(data["data_sermao"], "data_sermao")
     intervalo = inteiro(data["intervalo_dias"])
     limite = inteiro(data["limite_sugestoes"], 1) if "limite_sugestoes" in data else None
@@ -57,7 +61,7 @@ def run(data):
         dia = None if uso is None else data_calendario(uso, "ultimo_uso")
         if dia is not None and dia > hoje:
             raise ValueError("O último uso precisa ser anterior ou igual à data do sermão.")
-        resultado = {k: texto(item[k]) for k in ("titulo", "resumo", "origem")}
+        resultado = {k: texto(item[k], k) for k in ("titulo", "resumo", "origem")}
         resultado["ultimo_uso"] = dia.isoformat() if dia else None
         grupo = sugeridas if dia is None or (hoje - dia).days >= intervalo else recentes
         grupo.append(resultado)
