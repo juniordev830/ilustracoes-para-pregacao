@@ -44,18 +44,20 @@ def data_calendario(valor, campo):
     return dia
 
 
-def run(data):
+def run(data, *, temas_consulta=None):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     if not isinstance(data["ilustracoes"], list) or any(not isinstance(item, dict) for item in data["ilustracoes"]):
         raise ValueError("O campo ilustracoes deve ser uma lista de objetos.")
-    tema = chave(data["tema"], "tema")
+    temas = {chave(tema, "tema") for tema in (
+        [data["tema"]] if temas_consulta is None else temas_consulta
+    )}
     hoje = data_calendario(data["data_sermao"], "data_sermao")
     intervalo = inteiro(data["intervalo_dias"])
     limite = inteiro(data["limite_sugestoes"], 1) if "limite_sugestoes" in data else None
     sugeridas, recentes = [], []
     for item in data["ilustracoes"]:
-        if tema not in {chave(t) for t in textos(item["temas"])}:
+        if temas.isdisjoint({chave(t) for t in textos(item["temas"])}):
             continue
         uso = item.get("ultimo_uso")
         dia = None if uso is None else data_calendario(uso, "ultimo_uso")
@@ -108,6 +110,8 @@ def main():
     formatos.add_argument("--csv", action="store_true", help="Exportar as ilustrações e seu histórico de uso em CSV")
     parser.add_argument("--limite-sugestoes", type=int, metavar="N",
                         help="Substituir o limite do JSON por um inteiro positivo")
+    parser.add_argument("--tema", action="append", metavar="TEMA",
+                        help="Substituir o tema do JSON; repita para buscar qualquer um dos temas")
     args = parser.parse_args()
 
     try:
@@ -125,7 +129,7 @@ def main():
             raise ValueError("A entrada deve ser um objeto JSON.")
         if args.limite_sugestoes is not None:
             data["limite_sugestoes"] = args.limite_sugestoes
-        result = run(data)
+        result = run(data, temas_consulta=args.tema)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
