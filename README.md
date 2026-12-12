@@ -21,6 +21,13 @@ Para limitar a lista depois de ordenada, adicione `"limite_sugestoes": 3` ao JSO
 
 Para escolher o limite sem editar o arquivo, use `python app.py exemplo.json --markdown --limite-sugestoes 3`. A opção substitui o valor do JSON e também funciona com CSV ou com a saída JSON padrão.
 
+Para reutilizar o arquivo em outra aula sem editá-lo, use
+`python app.py exemplo.json --markdown --tema serviço --tema discipulado`.
+As opções substituem o `tema` do JSON. A seleção inclui ilustrações de qualquer
+um dos temas informados, sem repetir a mesma entrada se ela corresponder a mais
+de um. A busca usa temas completos, sem distinguir maiúsculas ou acentos.
+O intervalo de uso e o limite de sugestões se aplicam à seleção combinada.
+
 ## Fontes e exemplos
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.
