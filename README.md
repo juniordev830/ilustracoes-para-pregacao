@@ -28,6 +28,12 @@ um dos temas informados, sem repetir a mesma entrada se ela corresponder a mais
 de um. A busca usa temas completos, sem distinguir maiúsculas ou acentos.
 O intervalo de uso e o limite de sugestões se aplicam à seleção combinada.
 
+Para planejar outro sermão com o mesmo arquivo, use, por exemplo,
+`python app.py exemplo.json --data-sermao 2026-12-20 --markdown`.
+A data substitui a do JSON apenas nesta consulta e serve de base para o
+intervalo entre usos. A consulta recusa uma data anterior ao último uso de
+uma ilustração selecionada e não altera o arquivo.
+
 ## Fontes e exemplos
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.
