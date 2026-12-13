@@ -112,6 +112,8 @@ def main():
                         help="Substituir o limite do JSON por um inteiro positivo")
     parser.add_argument("--tema", action="append", metavar="TEMA",
                         help="Substituir o tema do JSON; repita para buscar qualquer um dos temas")
+    parser.add_argument("--data-sermao", metavar="AAAA-MM-DD",
+                        help="Substituir a data do sermão sem alterar o JSON")
     args = parser.parse_args()
 
     try:
@@ -129,6 +131,8 @@ def main():
             raise ValueError("A entrada deve ser um objeto JSON.")
         if args.limite_sugestoes is not None:
             data["limite_sugestoes"] = args.limite_sugestoes
+        if args.data_sermao is not None:
+            data["data_sermao"] = args.data_sermao
         result = run(data, temas_consulta=args.tema)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
