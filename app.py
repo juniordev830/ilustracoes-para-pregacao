@@ -114,6 +114,8 @@ def main():
                         help="Substituir o tema do JSON; repita para buscar qualquer um dos temas")
     parser.add_argument("--data-sermao", metavar="AAAA-MM-DD",
                         help="Substituir a data do sermão sem alterar o JSON")
+    parser.add_argument("--intervalo-dias", type=int, metavar="N",
+                        help="Simular outro intervalo mínimo de reutilização sem editar o JSON")
     args = parser.parse_args()
 
     try:
@@ -133,6 +135,8 @@ def main():
             data["limite_sugestoes"] = args.limite_sugestoes
         if args.data_sermao is not None:
             data["data_sermao"] = args.data_sermao
+        if args.intervalo_dias is not None:
+            data["intervalo_dias"] = args.intervalo_dias
         result = run(data, temas_consulta=args.tema)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")

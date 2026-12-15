@@ -34,6 +34,11 @@ A data substitui a do JSON apenas nesta consulta e serve de base para o
 intervalo entre usos. A consulta recusa uma data anterior ao último uso de
 uma ilustração selecionada e não altera o arquivo.
 
+Use `--intervalo-dias N` para testar uma regra diferente de reutilização sem
+alterar o arquivo. Por exemplo, `python app.py exemplo.json --intervalo-dias 30`
+considera elegíveis as ilustrações usadas há pelo menos 30 dias. Aceita zero,
+combina com `--data-sermao` e preserva a seleção padrão quando omitido.
+
 ## Fontes e exemplos
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.
