@@ -49,3 +49,24 @@ class DataSermaoCliTest(unittest.TestCase):
                 self.assertEqual(resultado.returncode, 2)
                 self.assertEqual(resultado.stdout, "")
                 self.assertIn(erro, resultado.stderr)
+
+    def test_simula_intervalo_junto_com_data_sem_editar_o_catalogo(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            entrada = Path(pasta) / "dados.json"
+            original = json.dumps(DADOS).encode("utf-8")
+            entrada.write_bytes(original)
+            base = self.executar(entrada, "--data-sermao", "2026-12-04")
+            self.assertEqual(len(json.loads(base.stdout)["usadas_recentemente"]), 1)
+            result = self.executar(entrada, "--data-sermao", "2026-12-04", "--intervalo-dias", "3")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(len(json.loads(result.stdout)["sugeridas"]), 1)
+            self.assertEqual(entrada.read_bytes(), original)
+
+    def test_intervalo_zero_e_valido_e_negativo_nao_produz_saida(self):
+        zero = self.executar("-", "--intervalo-dias", "0", dados=DADOS)
+        self.assertEqual(zero.returncode, 0, zero.stderr)
+        self.assertEqual(len(json.loads(zero.stdout)["sugeridas"]), 1)
+        invalid = self.executar("-", "--intervalo-dias", "-1", dados=DADOS)
+        self.assertEqual(invalid.returncode, 2)
+        self.assertEqual(invalid.stdout, "")
+        self.assertIn("inteiro a partir de 0", invalid.stderr)
