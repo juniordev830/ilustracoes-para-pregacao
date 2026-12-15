@@ -6,12 +6,34 @@ Encontre ilustrações por assunto e veja quando cada uma foi usada pela última
 
 ## Rodar
 
-Python 3.10 ou mais recente. Cada execução lê um JSON local e imprime outro JSON no terminal.
+Na raiz do projeto, use Python 3.10 ou mais recente. Não há dependências
+para instalar. O catálogo é só de leitura: a ferramenta imprime o relatório,
+mas não registra um novo uso automaticamente.
 
 ```bash
 python app.py exemplo.json
-python -m unittest -v
+python -m unittest discover -v
 ```
+
+No exemplo incluído, o sermão está marcado para 6 de dezembro de 2026 e
+o intervalo mínimo é de 30 dias. Confira os dois grupos do relatório:
+
+| Ilustração fictícia | Resultado em 06/12 | Motivo |
+| --- | --- | --- |
+| Mutirão da comunidade | Sugerida | Ainda não foi usada |
+| Escala de voluntários | Usada recentemente | O último uso foi em 22/11, 14 dias antes |
+
+Para conferir a data em que a segunda ilustração volta a ser sugerida,
+rode o comando abaixo. Em 22 de dezembro completam-se exatamente 30 dias;
+as duas aparecem em `sugeridas` e `usadas_recentemente` fica vazio.
+
+```bash
+python app.py exemplo.json --data-sermao 2026-12-22
+```
+
+Copie `exemplo.json` para outro arquivo se quiser montar seu próprio
+catálogo. Edite o tema do sermão e a lista de ilustrações na cópia, usando
+`null` em `ultimo_uso` para um item ainda não usado.
 
 ## Uso
 
