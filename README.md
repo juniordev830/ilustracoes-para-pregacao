@@ -4,6 +4,35 @@
 
 Encontre ilustrações por assunto e veja quando cada uma foi usada pela última vez.
 
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
+## Mapa da arquitetura
+
+A CLI produz sugestões e lista ilustrações recentes a partir do JSON fornecido. Não consulta um catálogo externo.
+
+```mermaid
+flowchart TD
+  subgraph MAPA["Fluxo do projeto"]
+    A("Entrada JSON ou stdin<br/>app.py")
+    B("Validação e normalização<br/>app.py")
+    C("Seleção por tema e histórico<br/>run em app.py")
+    D("Relatório JSON<br/>app.py")
+    E("Exportação tabular<br/>relatorio_csv.py")
+    F("Seleção para leitura<br/>relatorio_markdown.py")
+    A -->|"lê"| B
+    B -->|"valida e aplica filtros"| C
+    C -->|"emite por padrão"| D
+    C -->|"escreve com opção CSV"| E
+    C -->|"formata com opção Markdown"| F
+  end
+  classDef componente fill:#f1f3ff,stroke:#8b80ad,color:#222440;
+  classDef resultado fill:#e6f4ea,stroke:#82a993,color:#20362b;
+  class A,B,C componente;
+  class D,E,F resultado;
+  style MAPA fill:#e4e8fb,stroke:#9b8cba,color:#232642;
+```
+
+Código e referência: [`app.py`](app.py) · [`relatorio_csv.py`](relatorio_csv.py) · [`relatorio_markdown.py`](relatorio_markdown.py).
+
 ## Rodar
 
 Na raiz do projeto, use Python 3.10 ou mais recente. Não há dependências
