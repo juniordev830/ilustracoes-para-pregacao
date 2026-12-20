@@ -9,16 +9,16 @@ APP = Path(__file__).resolve().with_name("app.py")
 
 
 class TemasCliTest(unittest.TestCase):
-    def executar(self, *opcoes):
+    def executar(self, *opcoes, tema_json="paciência", etiqueta="fé"):
         def ilustracao(titulo, *temas):
             return {"titulo": titulo, "temas": list(temas), "resumo": "Resumo", "origem": "Fictícia"}
 
         entrada = {
-            "tema": "paciência",
+            "tema": tema_json,
             "data_sermao": "2026-12-06",
             "intervalo_dias": 30,
             "ilustracoes": [
-                ilustracao("A", "fé"),
+                ilustracao("A", etiqueta),
                 ilustracao("B", "oração", "fé"),
                 ilustracao("C", "oração"),
                 ilustracao("D", "paciência"),
@@ -50,3 +50,14 @@ class TemasCliTest(unittest.TestCase):
         self.assertEqual(processo.returncode, 2)
         self.assertEqual(processo.stdout, b"")
         self.assertIn("Use texto não vazio.".encode("utf-8"), processo.stderr)
+
+    def test_tema_deve_conservar_conteudo_apos_normalizacao(self):
+        apenas_acento = "\u0301"
+        for processo in (
+            self.executar("--tema", apenas_acento),
+            self.executar(tema_json=apenas_acento),
+            self.executar(etiqueta=apenas_acento),
+        ):
+            with self.subTest(stderr=processo.stderr):
+                self.assertEqual((processo.returncode, processo.stdout), (2, b""))
+                self.assertIn(b"Use texto", processo.stderr)

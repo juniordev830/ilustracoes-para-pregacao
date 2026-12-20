@@ -30,6 +30,13 @@ def chave(value, campo="texto"):
     return "".join(c for c in normalize("NFKD", texto(value, campo).casefold()) if not combining(c))
 
 
+def chave_tema(value):
+    normalizado = chave(value, "tema")
+    if not normalizado.strip():
+        raise ValueError("Use texto não vazio para o tema após normalização.")
+    return normalizado
+
+
 from datetime import date
 
 
@@ -49,7 +56,7 @@ def run(data, *, temas_consulta=None):
         raise ValueError("A entrada deve ser um objeto JSON.")
     if not isinstance(data["ilustracoes"], list) or any(not isinstance(item, dict) for item in data["ilustracoes"]):
         raise ValueError("O campo ilustracoes deve ser uma lista de objetos.")
-    temas = {chave(tema, "tema") for tema in (
+    temas = {chave_tema(tema) for tema in (
         [data["tema"]] if temas_consulta is None else temas_consulta
     )}
     hoje = data_calendario(data["data_sermao"], "data_sermao")
@@ -57,7 +64,7 @@ def run(data, *, temas_consulta=None):
     limite = inteiro(data["limite_sugestoes"], 1) if "limite_sugestoes" in data else None
     sugeridas, recentes = [], []
     for item in data["ilustracoes"]:
-        if temas.isdisjoint({chave(t) for t in textos(item["temas"])}):
+        if temas.isdisjoint({chave_tema(t) for t in textos(item["temas"])}):
             continue
         uso = item.get("ultimo_uso")
         dia = None if uso is None else data_calendario(uso, "ultimo_uso")

@@ -76,7 +76,8 @@ Para reutilizar o arquivo em outra aula sem editá-lo, use
 `python app.py exemplo.json --markdown --tema serviço --tema discipulado`.
 As opções substituem o `tema` do JSON. A seleção inclui ilustrações de qualquer
 um dos temas informados, sem repetir a mesma entrada se ela corresponder a mais
-de um. A busca usa temas completos, sem distinguir maiúsculas ou acentos.
+de um. A busca usa temas completos, sem distinguir maiúsculas ou acentos. Um tema
+composto só por acentos isolados ou espaços é recusado.
 O intervalo de uso e o limite de sugestões se aplicam à seleção combinada.
 
 Para planejar outro sermão com o mesmo arquivo, use, por exemplo,
