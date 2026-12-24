@@ -24,3 +24,5 @@ jobs:
         run: python -m unittest discover -v
       - name: Executar exemplo
         run: python app.py exemplo.json
+      - name: Verificar distribuição reproduzível
+        run: python verificar_distribuicao.py
