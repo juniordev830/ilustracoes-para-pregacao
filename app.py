@@ -11,6 +11,8 @@ def texto(value, campo="texto"):
         value.encode("utf-8")
     except UnicodeEncodeError:
         raise ValueError(f"{campo}: contém caractere Unicode incompleto.") from None
+    if any((ord(c) < 32 and c not in "\t\r\n") or 127 <= ord(c) <= 159 for c in value):
+        raise ValueError(f"{campo}: contém caractere de controle não permitido.")
     return value.strip()
 
 
@@ -85,8 +87,9 @@ def run(data, *, temas_consulta=None):
 
 
 import argparse
-from contextlib import nullcontext
 import sys
+import os
+import stat
 from relatorio_csv import escrever_csv
 from relatorio_markdown import gerar_markdown
 import json
@@ -97,7 +100,7 @@ def objeto_sem_campos_repetidos(pares):
     objeto = {}
     for chave, valor in pares:
         if chave in objeto:
-            raise ValueError(f"Campo JSON repetido: {chave!r}.")
+            raise ValueError("Campo JSON repetido.")
         objeto[chave] = valor
     return objeto
 
@@ -107,6 +110,24 @@ def rejeitar_constante_json(constante):
 
 
 MAX_JSON_BYTES = 1_000_000
+
+
+def ler_entrada(entrada):
+    """Limita a leitura e recusa arquivos especiais antes de processá-los."""
+    if entrada == "-":
+        return sys.stdin.buffer.read(MAX_JSON_BYTES + 1)
+    caminho = Path(entrada)
+    anterior = caminho.lstat()
+    if not stat.S_ISREG(anterior.st_mode):
+        raise ValueError("A entrada deve ser um arquivo regular, sem link simbólico.")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+    flags |= getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(caminho, flags)
+    with os.fdopen(fd, "rb") as source:
+        atual = os.fstat(source.fileno())
+        if not stat.S_ISREG(atual.st_mode) or not os.path.samestat(anterior, atual):
+            raise ValueError("A entrada mudou durante a abertura.")
+        return source.read(MAX_JSON_BYTES + 1)
 
 
 def main():
@@ -126,9 +147,7 @@ def main():
     args = parser.parse_args()
 
     try:
-        entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
-        with entrada as source:
-            raw = source.read(MAX_JSON_BYTES + 1)
+        raw = ler_entrada(args.entrada)
         if len(raw) > MAX_JSON_BYTES:
             raise ValueError("JSON excede o limite de 1 MB.")
         data = json.loads(
@@ -147,7 +166,15 @@ def main():
         result = run(data, temas_consulta=args.tema)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
-    except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
+    except OSError:
+        parser.exit(2, "Não foi possível ler o arquivo de entrada.\n")
+    except UnicodeDecodeError:
+        parser.exit(2, "A entrada deve usar UTF-8 válido.\n")
+    except json.JSONDecodeError as exc:
+        parser.exit(2, f"JSON inválido na linha {exc.lineno}, coluna {exc.colno}.\n")
+    except (KeyError, TypeError):
+        parser.exit(2, "Estrutura de dados incompleta ou inválida.\n")
+    except ValueError as exc:
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")

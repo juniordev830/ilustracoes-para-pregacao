@@ -6,22 +6,26 @@ Catálogo temático e controle de reaproveitamento de ilustrações. app.py orga
 
 **Tecnologias identificadas** · Python.
 
-**Revisão de referência** · `90494ab2d3be`.
+**Revisão de referência** · distribuição fonte 1.0.0.
 
 ```mermaid
 flowchart TD
-    Input["Arquivo JSON"] --> CLI["app.py · main"]
+    Input["Arquivo JSON regular ou stdin"] --> Read["app.py · ler_entrada"]
+    Read --> CLI["app.py · main / JSON estrito"]
     CLI --> Rules["app.py · run"]
     Rules --> Standard["Resultado da análise"]
     Standard --> CSV["relatorio_csv.py"]
+    Standard --> Markdown["relatorio_markdown.py"]
+    Standard --> JSON["app.py · saída JSON"]
 ```
 
 ## Mapa do código
 
 | Caminho | Papel de leitura | Símbolos selecionados |
 | --- | --- | --- |
-| [app.py](../app.py) | Ponto de leitura para entrada ou composição | `texto`, `textos`, `inteiro`, `chave`, `run`, `objeto_sem_campos_repetidos`, `rejeitar_constante_json`, `main` |
+| [app.py](../app.py) | Ponto de leitura para entrada ou composição | `texto`, `textos`, `inteiro`, `chave`, `run`, `objeto_sem_campos_repetidos`, `rejeitar_constante_json`, `ler_entrada`, `main` |
 | [relatorio_csv.py](../relatorio_csv.py) | Implementação | `celula`, `linhas`, `escrever_csv` |
+| [relatorio_markdown.py](../relatorio_markdown.py) | Exportação para leitura | `gerar_markdown` |
 
 ## Roteiro de estudo e desenvolvimento
 

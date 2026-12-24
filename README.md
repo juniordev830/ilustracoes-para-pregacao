@@ -12,8 +12,8 @@ A CLI produz sugestões e lista ilustrações recentes a partir do JSON fornecid
 ```mermaid
 flowchart TD
   subgraph MAPA["Fluxo do projeto"]
-    A("Entrada JSON ou stdin<br/>app.py")
-    B("Validação e normalização<br/>app.py")
+    A("Leitura limitada / arquivo regular<br/>ler_entrada em app.py")
+    B("JSON estrito e normalização<br/>app.py")
     C("Seleção por tema e histórico<br/>run em app.py")
     D("Relatório JSON<br/>app.py")
     E("Exportação tabular<br/>relatorio_csv.py")
@@ -118,3 +118,41 @@ e quantas estavam disponíveis, sem cortar a seção de usos recentes.
 Como ordenar ilustrações quando uma ainda não foi usada e outra foi usada recentemente? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
+
+## Distribuição fonte 1.0.0 (Linux)
+
+Versão para uso individual, local e offline. Inclui consultas de tema e data,
+controle de reaproveitamento e três formatos de relatório. Não é um editor de
+catálogo, não armazena o histórico automaticamente nem certifica a origem ou
+os direitos de uso de textos inseridos por terceiros.
+
+Use um arquivo regular UTF-8 de até 1.000.000 bytes ou stdin. Links simbólicos
+no arquivo final, dispositivos e FIFOs são recusados; o programa não emite
+o caminho de entrada nem chaves repetidas do JSON em erros. Controles C0/C1
+e DEL são recusados, salvo tabulação e quebras de linha (tratadas na
+exportação). Saída 0 indica sucesso; 2 indica dados, opções ou leitura
+inválidos. Os relatórios contêm os textos escolhidos, portanto controle
+o acesso às exportações e evite redirecionar a saída para o próprio catálogo:
+o shell pode truncá-lo antes mesmo de a CLI iniciar.
+
+Para construir a distribuição a partir de um checkout limpo:
+
+```bash
+python empacotar.py
+python verificar_distribuicao.py
+```
+
+O pacote inclui arquivos explicitamente selecionados, licença, demonstração
+fictícia e testes, sem catálogos particulares nem runtime Python. O verificador
+gera dois ZIPs, compara bytes e SHA-256, executa os testes e os três formatos
+a partir de uma extração temporária e mede consultas de 10 a 5.000 registros
+fictícios, com cinco execuções por tamanho (mediana incluindo inicialização
+do processo). Não substitui ZIP existente. Para reverter, use a versão anterior
+do código em uma pasta separada; os dados JSON não precisam de migração.
+
+A [licença MIT](LICENSE) existente cobre o código e a documentação autorais.
+Os exemplos são fictícios, sem transcrição de edições bíblicas ou comentários.
+Os links bibliográficos são referências, não materiais redistribuídos.
+Não há bibliotecas de terceiros incluídas, apenas a biblioteca padrão do
+Python 3.10+. O usuário precisa obter autorização para textos próprios de
+terceiros antes de redistribuí-los.
